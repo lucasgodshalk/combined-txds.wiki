@@ -4,4 +4,4 @@ This project sets out to provide an open-source library and tool for simulating 
 
 If you are an end user, please refer to the user guide here.
 
-If you are a developer, please refer to the developer guide here.
+If you are a developer, please refer to the developer guide [here](https://github.com/lucasgodshalk/combined-txds/wiki/Develper-Guide).
