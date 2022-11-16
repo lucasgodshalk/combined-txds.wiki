@@ -2,7 +2,7 @@
 
 ## Installation
 
-Today we don't publish this library as a module to PyPI, so you will need to clone the [txds] repository in order to use the tool.
+Today we don't publish [txds] as a module to PyPI, so you will need to clone the repository in order to use the tool.
 
 Assuming you are on the command line in the root of the repository, first install all of the python modules as listed in `requirements.txt`:
 
@@ -35,5 +35,42 @@ python src/run_solver.py $PATH-TO-RAW-FILE$
 | `--tx_stepping` | This method can enable more robust convergence in large or difficult to solve networks. |
 | `--debug` | This will perform extra checks during the simulation of model outputs. This should only be used during development. |
 
+## Consuming [txds] as a library
 
+[txds] can be consumed as any other python library if you wish to integrate into a larger tool. Running [txds] involves two primary steps, first is parsing or generating the relevant network to simulation and then executing powerflow. A simple example of this process is provided below:
 
+```python
+settings = PowerFlowSettings()
+
+network = NetworkLoader(settings).from_file(case)
+
+network.display()
+
+powerflow = PowerFlow(network, settings)
+
+results = powerflow.execute()
+
+results.display()
+```
+
+While you normally would parse a network from a file, [txds] has a full object model for manipulating the network information, allowing you either you create the network programmatically or altering the network after it has been parsed.
+
+It is also possible to create a graph representation of the network information utilizing the `GraphAnalyzer`. This module is only has basic functionality today, but a sample is included below:
+
+```python
+settings = PowerFlowSettings()
+
+network = NetworkLoader(settings).from_file(case)
+
+ga = GraphAnalyzer(powerflow.network)
+
+G = ga.G
+
+pos=nx.nx_agraph.graphviz_layout(G)
+
+plt.figure(1,figsize=(15,10)) 
+
+nx.draw(G, pos, with_labels=False, node_color=ga.node_color.values(), edge_color=[ga.edge_color[edge] for edge in G.edges()], width=4, connectionstyle='arc3, rad = 0.1')
+
+nx.draw_networkx_labels(G, pos, ga.node_labels)
+```
