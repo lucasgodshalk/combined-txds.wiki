@@ -1,6 +1,6 @@
-# Getting Started
+# Installation
 
-## Installation
+[txds] requires python 3 (tested with python 3.8 and above).
 
 Today we don't publish [txds] as a module to PyPI, so you will need to clone the repository in order to use the tool.
 
@@ -10,7 +10,7 @@ Assuming you are on the command line in the root of the repository, first instal
 python -m pip install -r ./requirements.txt
 ```
 
-## Running a network file
+# Running a network file
 
 This library can be executed with arguments to simulate a particular network case (either three-phase or positive sequence). Today the two supported file types are RAW and glm file formats.
 
@@ -23,7 +23,7 @@ For transmission cases, run:
 python src/run_solver.py $PATH-TO-RAW-FILE$
 ```
 
-## Parameters
+# Parameters
 
 | Argument | Description |
 | ----------- | ----------- |
@@ -31,11 +31,11 @@ python src/run_solver.py $PATH-TO-RAW-FILE$
 | `--outputfile ./output` | This will save network simulation results, including bus voltage and power production, with the specified file path and file name prefix, where the characters past the final path separator are considered the prefix. So in this case, `./output_voltage.csv` and `./output_power.csv` would be produced. |
 | `--verbose` | This will print much more extensive network and simulation result information to standard out. |
 | `--loadfactor 1.2` | This will multiply every real and reactive power for all loads by the supplied factor. |
-| `--infeasibility` | This will perform infeasibility analysis on the network. This will allow you to simulate networks that are infeasible and determine where current injections are required.  |
-| `--tx_stepping` | This method can enable more robust convergence in large or difficult to solve networks. |
+| `--infeasibility` | This will perform infeasibility analysis on the network. This will allow you to simulate networks that are infeasible and determine where current injections are required. See the sources listed in the developer guide for more information. |
+| `--tx_stepping` | This method can enable more robust convergence in large or difficult to solve networks. See the sources listed in the developer guide for more information. |
 | `--debug` | This will perform extra checks during the simulation of model outputs. This should only be used during development. |
 
-## Consuming [txds] as a library
+# Consuming [txds] as a library
 
 [txds] can be consumed as any other python library if you wish to integrate into a larger tool. Running [txds] involves two primary steps, first is parsing or generating the relevant network to simulation and then executing powerflow. A simple example of this process is provided below:
 
