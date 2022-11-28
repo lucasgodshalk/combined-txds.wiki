@@ -26,7 +26,16 @@ At the center of the system are the models that describe how different component
 
 This process is simplified because Kirchhoff's current law (KCL) governs the interactions between models and so most model equations are some function of the voltage of the bus(es) that they are connected to. The bus model itself tracks the variable indexes for bus voltage and other models simply reference them. Only models whose governing equations contain variables that are unique to that model are required to track indexes for those variables. This dynamic is explained in more detail later.
 
-### Model Construction
+### Network Parsing
+
+[txds] today can handle either .RAW files for transmission network definitions or .glm files for distribution network definitions. Note that in both cases the parsing and handling of these files in incomplete and only a partial set of features are implemented.
+
+The .RAW file parsing is sourced from CMU 18762A (Amritanshu Pandey, Tim McNamara, and Naeem Turner Bandele) and ARPA-E Grid Optimization Challenge, but has no formalized library.
+
+The .glm parsing code utilizes a higly customized version of the [ditto](https://github.com/NREL/ditto), with some additional translation to convert from ditto-defined models to [txds] models. 
+
+
+# Model Construction
 
 Incorporating a model into the simulator requires 3 primary steps. As mentioned before, the most important part of building a model is defining its governing equations. The AC steady-state equivalent of Kirchhoff's current law is effectively the shared 'language' of all components, and most model equations are some expression of current flow through the device. [txds] utilizes the [Sympy](https://www.sympy.org/) library in order to build equations, please refer to the Sympy docs for information on how to use it to build equations. Because [txds] fundamentally formulates power flow as an optimization problem, a model needs to supply equations in the form of [Lagrange multipliers / the Lagrange equation](https://en.wikipedia.org/wiki/Lagrange_multiplier). 
 
