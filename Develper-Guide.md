@@ -14,12 +14,34 @@ The powerflow simulation techniques utilized by [txds] are based on the followin
 
 # Program Structure
 
-[txds] can be thought of as several layered components all contained within a single library. 
+[txds] can be thought of as as set of layered systems contained within a single library. 
 
 ### Component Models
 
-At the center of the system are the models that describe how different components of the electrical system behave as part of the steady state power flow formulation. 
+At the center of the system are the models that describe how different components of the electrical system behave as part of the steady state power flow formulation. A model is effectively the combination of 1) the governing equations that model the device and 2) the attributes for every instance of a model (e.g. each unique load has its own values for real or reactive power consumption). These models are all included in a single underlying network that represents the entire topology of the grid being simulated. Most models simulate some physical component that exists on the electrical grid and are used for any powerflow simulation, but some models exclusively are used for optimization and are kept separate. 
 
+### Stamping
+
+'Stamping' is the process of translating the governing equations for models and transforming them into a set of linearized equations that can then be solved using a linear solver in the $Ax = b$ form. Unlike optimization libraries like Pyomo or JuMP where the entire optimization is formulated at once, models in [txds] instead individually provide their contributing equations as well as the mapping between the variables in those equations and the underlying index of that variable in the linearized form. 
+
+This process is simplified because Kirchhoff's current law (KCL) governs the interactions between models and so most model equations are some function of the voltage of the bus(es) that they are connected to. The bus model itself tracks the variable indexes for bus voltage and other models simply reference them. Only models whose governing equations contain variables that are unique to that model are required to track indexes for those variables. This dynamic is explained in more detail later.
+
+### Model Construction
+
+Incorporating a model into the simulator requires 3 primary steps. As mentioned before, the most important part of building a model is defining its governing equations. The AC steady-state equivalent of Kirchhoff's current law is effectively the shared 'language' of all components, and most model equations are some expression of current flow through the device. [txds] utilizes the [Sympy](https://www.sympy.org/) library in order to build equations, please refer to the Sympy docs for information on how to use it to build equations. Because [txds] fundamentally formulates power flow as an optimization problem, a model needs to supply equations in the form of [Lagrange multipliers / the Lagrange equation](https://en.wikipedia.org/wiki/Lagrange_multiplier). 
+
+The core class for managing this is the `LagrangeSegment` class, and requires:
+
+1) the lagrange equation itself 
+2) the 'constants' of the equation, which are supplied by each model instance.
+3) the list of primal variables ($V_r$, $V_i$, etc) 
+4) the list of dual variables ($\lambda$'s). 
+ 
+Crucially, one `LagrangeSegment` should be shared among all instances of the same model. 
+
+The second step is creating a class that will hold the information about each model instance (e.g. the active power consumption of the load). This is just creating a standard python class in practice. 
+
+Finally, there must be some method for loading the model information from an external source like a .glm file, creating the model instance, and adding them into the network. There are dedicated parsing classes for both .glm files and .RAW files that can be referenced for more information.
 
 # Running tests
 
