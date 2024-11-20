@@ -1,7 +1,7 @@
 
 # Background
 
-[txds] is designed to be an extensible library and tool for solve steady state power flow for both transmission and distribution grids, utilizing a uniform set of underlying models. In addition, it provides a general framework for solving optimization problems on top of powerflow and includes one optimization problem out of the box.
+[txds] is designed to be an extensible library and tool for solve steady state power flow for both transmission and distribution grids, utilizing a uniform set of underlying models. In addition, it provides a general framework for solving optimization problems on top of powerflow and includes one optimization problem (Three-Phase Infeasibility Analysis aka TPIA) out of the box.
 
 The powerflow simulation techniques utilized by [txds] are based on the following sources:
 ```
@@ -66,3 +66,7 @@ If you are using VS Code with the Python extension and want to run unit tests, y
 ```
 PYTHONPATH="./src:./test"
 ```
+
+# Extending TPIA to be multi-period (TPIA-MP)
+
+[txds] today offers support for running a Three-Phase Infeasibility Analysis, which formulates and solves an optimization problem regarding the minimun power injection needed for a distribution network to continue to operate in the face of a demand shortfall. While this logic is currently implemented here for a single time step at a time, it can be extended to address the related problem of the minimum such power generation installation to cover demand shortfalls over a period of time, what we refer to as Three-Phase Infeasibility Analysis - Multi Period (TPIA-MP). This can be done through the replacement of the TPIA objective function with a min-max function, where the maximum of the power injection requirements in each snapshot is minimized, in order to yield the minimum installed capacity of generation. The group developing [txds] is currently working on an extension of this codebase to support TPIA-MP, as well as some additional improvements to the simulation and optimization process, which will be made publicly available in the near future.
